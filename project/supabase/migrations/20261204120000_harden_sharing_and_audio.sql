@@ -8,6 +8,8 @@
 ALTER TABLE public.meetings
   ADD COLUMN IF NOT EXISTS audio_path text;
 
+GRANT UPDATE (audio_path) ON public.meetings TO anon, authenticated;
+
 DROP POLICY IF EXISTS "Read shared or own meetings" ON public.meetings;
 
 CREATE POLICY "Read own meetings"
