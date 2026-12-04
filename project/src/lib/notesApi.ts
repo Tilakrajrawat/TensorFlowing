@@ -100,6 +100,7 @@ export async function tryUploadMeetingAudio(
       .from('meeting-audio')
       .upload(path, blob, { contentType: blob.type || 'audio/webm', upsert: true });
     if (error) return null;
+    await updateMeeting(meetingId, { audio_path: path });
     return path;
   } catch {
     return null;
