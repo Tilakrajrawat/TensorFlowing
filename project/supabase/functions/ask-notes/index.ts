@@ -49,11 +49,14 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 200, headers: corsHeaders });
 
   try {
-    const { question, meetings } = await req.json();
-    if (typeof question !== 'string' || !question.trim()) {
+    if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
+    const rawBody = await req.text();
+    if (rawBody.length > 1_500_000) return json({ error: 'Request is too large.' }, 413);
+    const { question, meetings } = JSON.parse(rawBody);
+    if (typeof question !== 'string' || !question.trim() || question.length > 2000) {
       return json({ error: 'Ask a question first.' }, 400);
     }
-    if (!Array.isArray(meetings) || meetings.length === 0) {
+    if (!Array.isArray(meetings) || meetings.length === 0 || meetings.length > 50) {
       return json({ error: 'No meetings available to search through yet.' }, 400);
     }
 
@@ -61,6 +64,7 @@ Deno.serve(async (req: Request) => {
     if (!apiKey) return json({ error: 'Gemini API key is not configured on this server.' }, 503);
 
     const context = (meetings as MeetingDoc[]).map(fmtMeeting).join('\n\n---\n\n');
+    if (context.length > 1_000_000) return json({ error: 'Meeting context is too large. Narrow your selection and try again.' }, 413);
     const prompt = `You are Vinxa, an assistant answering questions about the user's past meetings. Answer ONLY from the meeting content below. If the answer is not in the content, say you could not find it. Cite the meeting title(s) you used in a "sources" array. Reply as strict JSON (no markdown fences): { "answer": "string", "sources": ["meeting title", ...] }
 
 --- Meeting content ---
