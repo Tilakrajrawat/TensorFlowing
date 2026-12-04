@@ -92,10 +92,16 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 200, headers: corsHeaders });
 
   try {
-    const { transcript, durationSeconds, highlights } = await req.json();
+    if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
+    const rawBody = await req.text();
+    if (rawBody.length > 1_500_000) return json({ error: 'Request is too large.' }, 413);
+    const { transcript, durationSeconds, highlights } = JSON.parse(rawBody);
 
-    if (!Array.isArray(transcript) || transcript.length === 0) {
+    if (!Array.isArray(transcript) || transcript.length === 0 || transcript.length > 5000) {
       return json({ error: 'No transcript was captured for this meeting.' }, 400);
+    }
+    if (transcript.some((s: Segment) => !s || typeof s.text !== 'string' || s.text.length > 12000)) {
+      return json({ error: 'Transcript contains an invalid or oversized segment.' }, 400);
     }
     const segments: Segment[] = transcript;
     const duration = Math.max(durationSeconds ?? 0, segments[segments.length - 1]?.timestamp ?? 0);
