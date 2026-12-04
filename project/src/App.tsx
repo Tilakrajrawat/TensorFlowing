@@ -19,6 +19,7 @@ export function App() {
   );
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [loadingMeetings, setLoadingMeetings] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [audioUrls, setAudioUrls] = useState<Record<string, string>>({});
   const [askOpen, setAskOpen] = useState(false);
@@ -37,12 +38,13 @@ export function App() {
     if (shareToken) return;
     let cancelled = false;
     setLoadingMeetings(true);
+    setLoadError(null);
     listMeetings()
       .then((data) => {
         if (!cancelled) setMeetings(data);
       })
-      .catch(() => {
-        // Keep empty list if Supabase is unreachable
+      .catch((err) => {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Could not load meetings.');
       })
       .finally(() => {
         if (!cancelled) setLoadingMeetings(false);
@@ -112,6 +114,12 @@ export function App() {
       />
 
       <main className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-5 py-8 sm:px-8 lg:grid-cols-[300px_1fr]">
+        {loadError && (
+          <div role="alert" className="col-span-full rounded-xl border border-error/30 bg-error/5 px-4 py-3 text-sm text-error">
+            Could not load your meetings: {loadError}
+            <button type="button" className="ml-3 underline" onClick={() => setShareToken(null)}>Retry</button>
+          </div>
+        )}
         <div className="order-2 lg:order-1">
           <MeetingsList
             meetings={meetings}
