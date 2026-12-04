@@ -32,6 +32,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 200, headers: corsHeaders });
 
   try {
+    if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
     const apiKey = Deno.env.get('GEMINI_API_KEY');
     if (!apiKey) return json({ error: 'Gemini API key is not configured on this server.' }, 503);
 
