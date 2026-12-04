@@ -84,8 +84,6 @@ export async function getMeeting(id: string): Promise<Meeting | null> {
 
 export async function getMeetingByToken(token: string): Promise<Meeting | null> {
   const { data, error } = await supabase
-    .from('meetings')
-    .select('*')
     .rpc('get_shared_meeting', { p_share_token: token });
   if (error) throw new Error(error.message);
   return (data as Meeting) ?? null;
@@ -133,6 +131,7 @@ export interface NotesPatch {
   transcript_source?: string | null;
   notes_status?: NotesStatus;
   is_public?: boolean;
+  audio_path?: string | null;
 }
 
 export async function updateMeeting(id: string, patch: NotesPatch): Promise<Meeting> {
