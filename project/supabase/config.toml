@@ -1,0 +1,12 @@
+# Supabase edge functions (deployed via the Supabase MCP deploy tool).
+# Each public function needs an entry here; verify_jwt stays false because
+# Vinxa Web is a no-auth app and the functions enforce their own limits.
+
+[functions.gemini-live-token]
+verify_jwt = false
+
+[functions.generate-notes]
+verify_jwt = false
+
+[functions.ask-notes]
+verify_jwt = false

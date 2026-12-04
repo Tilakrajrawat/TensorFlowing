@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-ivory text-charcoal font-sans antialiased;
+  font-feature-settings: 'ss01', 'cv11';
+}
+
+::selection {
+  background: rgba(180, 154, 112, 0.28);
+}
+
+/* Thin, warm scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d8d0c4 transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #d8d0c4;
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-midnight px-6 py-3 text-sm font-medium tracking-wide text-ivory transition-all duration-200 hover:bg-charcoal hover:shadow-lift active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-6 py-3 text-sm font-medium tracking-wide text-gold-deep transition-all duration-200 hover:bg-gold/20 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-border bg-transparent px-5 py-2.5 text-sm font-medium text-charcoal transition-all duration-200 hover:border-midnight/30 hover:bg-cream active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-error/30 bg-transparent px-5 py-2.5 text-sm font-medium text-error transition-all duration-200 hover:bg-error/5 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
+  }
+  .card {
+    @apply rounded-2xl border border-border bg-white/60 shadow-card;
+  }
+  .field {
+    @apply w-full rounded-xl border border-border bg-white/80 px-4 py-3 text-sm text-charcoal placeholder-warmgray/70 outline-none transition-colors duration-200 focus:border-gold focus:ring-2 focus:ring-gold/20;
+  }
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.22em] text-warmgray;
+  }
+  .rec-dot {
+    @apply relative inline-flex h-2.5 w-2.5 rounded-full bg-error;
+  }
+}

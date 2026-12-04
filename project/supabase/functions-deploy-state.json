@@ -1,0 +1,17 @@
+{
+  "projectId": "73428471",
+  "functions": {
+    "ask-notes": {
+      "hasChanged": false,
+      "hash": "cd1f8b8659afb1ad7c48351df18d883883717e458f4ab18ee029bfd5120b2cbf"
+    },
+    "gemini-live-token": {
+      "hasChanged": false,
+      "hash": "a8d7bd9466e8f1a78f3af8be0f358a403740f0ed8e4b94557c0bc934d7591651"
+    },
+    "generate-notes": {
+      "hasChanged": false,
+      "hash": "9de279f60078083514342aa937e3e678966c059c7177280d070f70cb2bdff536"
+    }
+  }
+}
