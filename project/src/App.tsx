@@ -20,6 +20,7 @@ export function App() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [loadingMeetings, setLoadingMeetings] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadMeetings, setReloadMeetings] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [audioUrls, setAudioUrls] = useState<Record<string, string>>({});
   const [askOpen, setAskOpen] = useState(false);
@@ -52,7 +53,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [shareToken]);
+  }, [shareToken, reloadMeetings]);
 
   const handleRecordingStateChange = useCallback(
     (state: RecordingState, duration: number) => {
@@ -117,7 +118,7 @@ export function App() {
         {loadError && (
           <div role="alert" className="col-span-full rounded-xl border border-error/30 bg-error/5 px-4 py-3 text-sm text-error">
             Could not load your meetings: {loadError}
-            <button type="button" className="ml-3 underline" onClick={() => setShareToken(null)}>Retry</button>
+            <button type="button" className="ml-3 underline" onClick={() => setReloadMeetings((value) => value + 1)}>Retry</button>
           </div>
         )}
         <div className="order-2 lg:order-1">
