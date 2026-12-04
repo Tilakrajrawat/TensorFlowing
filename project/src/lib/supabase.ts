@@ -60,6 +60,7 @@ export interface Meeting {
   recording_status: string;
   is_public: boolean;
   language: string | null;
+  audio_path?: string | null;
 }
 
 export function shareUrl(meeting: Pick<Meeting, 'share_token'>): string {
@@ -85,9 +86,7 @@ export async function getMeetingByToken(token: string): Promise<Meeting | null> 
   const { data, error } = await supabase
     .from('meetings')
     .select('*')
-    .eq('share_token', token)
-    .eq('is_public', true)
-    .maybeSingle();
+    .rpc('get_shared_meeting', { p_share_token: token });
   if (error) throw new Error(error.message);
   return (data as Meeting) ?? null;
 }
@@ -106,6 +105,7 @@ export async function createMeeting(input: NewMeetingInput): Promise<Meeting> {
   const { data, error } = await supabase
     .from('meetings')
     .insert({
+      owner_key: ownerKey,
       title: input.title,
       duration_seconds: input.durationSeconds,
       transcript: input.transcript,
