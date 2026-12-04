@@ -64,6 +64,8 @@ export function RecorderStudio({
   const activeSpeakerRef = useRef<string>(DEFAULT_LOCAL_SPEAKER);
   const durationRef = useRef<number>(0);
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
+  const segmentsRef = useRef<TranscriptSegment[]>([]);
+  const interimTextRef = useRef('');
 
   const {
     state,
@@ -101,23 +103,29 @@ export function RecorderStudio({
 
   const appendDelta = (text: string, isFinal: boolean) => {
     if (!isFinal) {
+      interimTextRef.current = text;
       setInterimText(text);
       return;
     }
+    interimTextRef.current = '';
     setInterimText('');
-    setSegments((prev) => [
-      ...prev,
-      {
-        text,
-        speaker: activeSpeakerRef.current,
-        timestamp: durationRef.current,
-        source: 'live',
-      },
-    ]);
+    const segment: TranscriptSegment = {
+      text,
+      speaker: activeSpeakerRef.current,
+      timestamp: durationRef.current,
+      source: 'live',
+    };
+    setSegments((prev) => {
+      const next = [...prev, segment];
+      segmentsRef.current = next;
+      return next;
+    });
   };
 
   const handleStart = async () => {
     setStatusNote(null);
+    segmentsRef.current = [];
+    interimTextRef.current = '';
     setSegments([]);
     setInterimText('');
     setHighlights([]);
@@ -154,26 +162,31 @@ export function RecorderStudio({
     if (saving || state === 'idle') return;
     setSaving(true);
 
-    geminiRef.current?.disconnect();
-    geminiRef.current = null;
-    speechRef.current?.stop();
-    speechRef.current = null;
-
     const { blob, objectUrl, durationSeconds: finalDuration } = await stop();
 
-    const finalSegments = interimText.trim()
+    // Allow the transcription engines to deliver their final buffered result
+    // before closing the live connection and snapshotting the transcript.
+    speechRef.current?.stop();
+    speechRef.current = null;
+    await new Promise((resolve) => window.setTimeout(resolve, 400));
+    geminiRef.current?.disconnect();
+    geminiRef.current = null;
+
+    const pendingText = interimTextRef.current.trim();
+    const finalSegments = pendingText
       ? [
-          ...segments,
+          ...segmentsRef.current,
           {
-            text: interimText.trim(),
+            text: pendingText,
             speaker: activeSpeakerRef.current,
             timestamp: finalDuration,
             source: 'live' as const,
           },
         ]
-      : segments;
+      : segmentsRef.current;
 
     setInterimText('');
+    interimTextRef.current = '';
 
     const finalTitle = title.trim() || defaultMeetingTitle();
     const speakers = extractSpeakers(finalSegments);
